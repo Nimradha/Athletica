@@ -159,7 +159,9 @@ export const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
               placeholder="Enter your password"
               isPassword
               returnKeyType="done"
-              onSubmitEditing={handleSubmit(onSubmit)}
+              onSubmitEditing={() => {
+                handleSubmit(onSubmit)();
+              }}
               errorMessage={errors.password?.message}
             />
 

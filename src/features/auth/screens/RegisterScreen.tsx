@@ -144,7 +144,9 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               iconName="shield"
               placeholder="Re-enter your password"
               isPassword
-              onSubmitEditing={handleSubmit(onSubmit)}
+              onSubmitEditing={() => {
+                handleSubmit(onSubmit)();
+              }}
               errorMessage={errors.confirmPassword?.message}
             />
 
