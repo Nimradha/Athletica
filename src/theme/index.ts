@@ -11,3 +11,4 @@ export const theme = {
   touchTarget,
   typography,
 } as const;
+

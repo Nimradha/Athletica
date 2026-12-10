@@ -59,3 +59,4 @@ export function formatDisplayName(
   const fullName = [firstName, lastName].filter(Boolean).join(' ').trim();
   return fullName || username || 'Sports Fan';
 }
+

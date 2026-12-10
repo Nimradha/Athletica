@@ -44,3 +44,4 @@ export const typography: Record<string, TextStyle> = {
     fontWeight: '600',
   },
 };
+

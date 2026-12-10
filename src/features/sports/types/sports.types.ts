@@ -47,3 +47,4 @@ export const SPORT_FILTER_CHIPS = [
 ] as const;
 
 export type SportFilter = (typeof SPORT_FILTER_CHIPS)[number];
+
