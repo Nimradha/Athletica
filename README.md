@@ -2,7 +2,7 @@
 
 A cross-platform **React Native CLI (TypeScript)** sports discovery application powered by **TheSportsDB** and **DummyJSON**.
 
-## Assignment Topic (Index `234064`)
+## Assignment Topic (Index `234064K`)
 - **Domain (Last digit `4`):** **Sports** — Browse **Sri Lanka** sports teams and leagues (Sri Lanka national teams, Lanka Premier League, cricket, soccer, rugby, and more), view detailed team profiles, and save favourites.
 - **Twist (2nd-last digit `6`):** **Smart Search** — Debounced search (`400 ms` delay so API calls and filtering never fire on every keystroke), interactive sport filter chips, and contextual empty states with one-tap filter reset.
 
@@ -29,23 +29,55 @@ A cross-platform **React Native CLI (TypeScript)** sports discovery application 
 
 ---
 
-## State Management Architecture & Rationale
+## Screenshots
 
-**Choice:** **Redux Toolkit** combining **RTK Query** (for remote server state) and **Async Thunks (`createAsyncThunk`)** (for native device storage & local client state).
+### Core Screens
+| Login | Home (Light Mode) | Team Details | Favourites |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/Login%20screen.png" width="210" alt="Login Screen" /> | <img src="docs/screenshots/Homescreen_light%20mode.png" width="210" alt="Home Screen Light Mode" /> | <img src="docs/screenshots/details%20screen.png" width="210" alt="Team Details Screen" /> | <img src="docs/screenshots/Favourites.png" width="210" alt="Favourites Screen" /> |
 
-### Why RTK Query + Async Thunks over Redux-Saga or Manual Thunks?
-1. **Server State belongs in RTK Query (`authApi`, `sportsApi`):**
-   - Remote HTTP requests to DummyJSON and TheSportsDB benefit directly from RTK Query's built-in **caching**, **request deduplication**, **response normalization** (`transformResponse` / `mapTeamDto`), and automatic **`isLoading` / `isFetching` / `isError` / `refetch`** flags.
-   - Writing manual `loading`/`error` reducers for every endpoint (or generator sagas) adds boilerplate and increases the risk of stale state bugs.
-   - Because `DetailsScreen` receives only `{ itemId }`, `useGetTeamByIdQuery(itemId)` fetches independently while caching visited teams automatically.
-2. **Client & Device-Persisted State belongs in RTK Slices + Thunks (`authSlice`, `favouritesSlice`):**
-   - Native asynchronous storage (`react-native-keychain` for auth tokens and `AsyncStorage` for favourites) is not HTTP server state. `createAsyncThunk` cleanly encapsulates side effects (`hydrateAuth`, `persistAuthSession`, `logoutUser`, `hydrateFavourites`, `toggleFavouriteAndPersist`) while keeping the slice reducers pure, synchronous, and straightforward to unit-test with Jest.
-3. **Why not Redux-Saga?**
-   - Redux-Saga excels at complex, long-running multi-step event orchestrations (e.g., WebSocket channels, competing race conditions, or cancellable background workflows). For a discovery app with REST endpoints and straightforward Keychain/AsyncStorage persistence, RTK Query + `createAsyncThunk` delivers stronger TypeScript inference, less boilerplate, and cleaner maintainability.
+### Twist: Smart Search & Bonus: Persisted Dark Mode
+| Smart Search & Filter Chips | Empty Search State | Dark Mode Toggle Menu | Home (Dark Mode) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/smart-search.png" width="210" alt="Smart Search" /> | <img src="docs/screenshots/smart-search-empty.png" width="210" alt="Smart Search Empty State" /> | <img src="docs/screenshots/darkMode_lightMode%20toggle.png" width="210" alt="Dark Mode Toggle Menu" /> | <img src="docs/screenshots/Homescreen_dark%20mode.png" width="210" alt="Home Screen Dark Mode" /> |
 
 ---
 
-## Project Structure
+## Key Decisions
+
+### 1. State Management: Redux Toolkit with RTK Query + Async Thunks
+I chose **Redux Toolkit** combining **RTK Query** for remote API calls (`authApi`, `sportsApi`) and **`createAsyncThunk`** for device-persisted state (`authSlice`, `favouritesSlice`), rather than Redux-Saga or manual fetch thunks for everything:
+- **Server state belongs in RTK Query:** Calls to DummyJSON and TheSportsDB automatically gain response caching, request deduplication, DTO-to-domain mapping (`mapTeamDto`), and built-in `isLoading`, `isFetching`, `isError`, and `refetch` flags. Because `DetailsScreen` receives only `{ itemId }`, `useGetTeamByIdQuery(itemId)` loads data independently while caching visited teams automatically.
+- **Device storage belongs in RTK Slices + Thunks:** `react-native-keychain` (auth session) and `AsyncStorage` (favourites) are local async APIs, not HTTP caches. `createAsyncThunk` isolates those side effects cleanly while keeping reducers pure and easy to unit-test in Jest.
+- **Why not Redux-Saga?** Redux-Saga is most valuable for complex event-driven workflows (e.g., WebSocket streams or competing race conditions). For REST discovery plus local persistence, RTK Query + thunks provides stronger TypeScript inference, far less boilerplate, and easier maintenance.
+
+### 2. Feature-Based Folder Structure & Decoupled Architecture
+I organized `src/` around vertical feature slices (`src/features/auth`, `src/features/sports`, `src/features/favourites`) alongside cross-cutting layers (`src/app`, `src/navigation`, `src/shared`, `src/theme`):
+- Each feature separates its **network layer** (`api/`), **state** (`store/`), **native storage** (`services/`), **validation** (`schemas/`), **custom hooks** (`hooks/`), **components**, and **screens**.
+- UI screens never call `fetch`, `Keychain`, or `AsyncStorage` directly—making validation schemas, reducers, hooks, and filtering helpers independently testable without mocking the whole app.
+
+### 3. How the Twist Works: Smart Search (Index `234064` — Digit `6`)
+Smart Search combines **debounced querying**, **sport filter chips**, and **contextual empty states**:
+- Typing in `SearchBar` updates local input state immediately for snappy typing, while `useDebounce(searchInput, 400)` waits `400 ms` after the user pauses before triggering `useSearchTeamsQuery` or filtering—preventing API spam on every keystroke.
+- Horizontal `FilterChips` (`All`, `Cricket`, `Soccer`, `Rugby`, `Basketball`, plus any additional Sri Lankan sports returned by TheSportsDB) compose cleanly with the search query.
+- Both browse and live search results pass through `isSriLankaTeam()` so results stay strictly focused on Sri Lanka, and when a search + chip combination yields zero results, `StateView` displays a tailored empty message with a one-tap **Clear Filters** button.
+
+### 4. Security & Storage Separation (Keychain vs. AsyncStorage)
+- **Sensitive credentials (auth tokens & sessions):** Stored exclusively in native encrypted storage (**iOS Keychain / Android Keystore**) via `react-native-keychain` (`src/features/auth/services/tokenStorage.ts`) and wiped on logout.
+- **Non-sensitive preferences (favourites & Dark Mode):** Stored via `@react-native-async-storage/async-storage` (`favouritesStorage.ts` and `ThemeContext.tsx`) and hydrated automatically on app startup so user preferences survive restarts.
+
+---
+
+## Architecture Overview
+
+Athletica follows a **unidirectional, feature-based architecture** with strict separation between UI, state management, network APIs, and native storage:
+
+```text
+Screens (UI) ──► Redux Toolkit Store ──► Remote APIs (RTK Query: DummyJSON, TheSportsDB)
+     │                   │
+     │                   └──► Native Storage (Thunks: Keychain for tokens, AsyncStorage for favourites)
+     └──► ThemeContext (Light / Dark tokens persisted in AsyncStorage)
+```
 
 ```text
 src/
@@ -59,7 +91,7 @@ src/
 │   └── favourites/           # AsyncStorage persistence, favouritesSlice, FavouritesScreen
 ├── navigation/               # Typed Auth, Bottom Tabs, Home stack, and Root navigators
 ├── shared/                   # Reusable accessible components (AppButton, IconButton, StateView) & utils
-└── theme/                    # Centralized design tokens (colors, spacing, typography)
+└── theme/                    # Centralized design tokens (colors, spacing, typography, ThemeContext)
 ```
 
 ---
@@ -80,7 +112,7 @@ npm run android   # or: npm run ios (macOS)
 ### Demo Credentials (DummyJSON)
 - **Username:** `emilys`
 - **Password:** `emilyspass`
-*(You can also tap the demo account helper on the Sign In screen, or test the Register flow first.)*
+*(You can sign in with the DummyJSON test account above, or create a new account on the Register screen and sign in directly.)*
 
 ---
 
