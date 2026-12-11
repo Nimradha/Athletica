@@ -21,6 +21,10 @@ import {
 import { colors, spacing, typography } from '../../../theme';
 import { logoutUser } from '../../auth/store/authSlice';
 import {
+  selectFavourites,
+  toggleFavouriteAndPersist,
+} from '../../favourites/store/favouritesSlice';
+import {
   useGetFeaturedTeamsQuery,
   useSearchTeamsQuery,
 } from '../api/sportsApi';
@@ -35,7 +39,13 @@ type Props = NativeStackScreenProps<HomeStackParamList, 'Home'>;
 export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const dispatch = useAppDispatch();
   const user = useAppSelector(state => state.auth.user);
+  const favourites = useAppSelector(selectFavourites);
   const { width } = useWindowDimensions();
+
+  const favouriteIds = useMemo(
+    () => new Set(favourites.map(item => item.id)),
+    [favourites],
+  );
 
   const [searchInput, setSearchInput] = useState('');
   const [selectedSport, setSelectedSport] = useState<SportFilter>('All');
@@ -98,6 +108,10 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
     navigation.navigate('Details', { itemId });
   };
 
+  const handleToggleFavourite = (team: SportTeam) => {
+    dispatch(toggleFavouriteAndPersist(team));
+  };
+
   const handleLogout = () => {
     Alert.alert('Sign Out', 'Are you sure you want to sign out of Athletica?', [
       { text: 'Cancel', style: 'cancel' },
@@ -121,7 +135,12 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
   const renderItem = ({ item }: { item: SportTeam }) => (
     <View style={numColumns > 1 ? styles.gridCell : undefined}>
-      <SportCard team={item} onPress={handleOpenDetails} />
+      <SportCard
+        team={item}
+        onPress={handleOpenDetails}
+        isFavourite={favouriteIds.has(item.id)}
+        onToggleFavourite={handleToggleFavourite}
+      />
     </View>
   );
 

@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { hydrateAuth } from '../features/auth/store/authSlice';
+import { hydrateFavourites } from '../features/favourites/store/favouritesSlice';
 import { StateView } from '../shared/components/StateView';
 import { colors } from '../theme';
 import { AuthNavigator } from './AuthNavigator';
@@ -13,6 +14,7 @@ export const RootNavigator: React.FC = () => {
 
   useEffect(() => {
     dispatch(hydrateAuth());
+    dispatch(hydrateFavourites());
   }, [dispatch]);
 
   if (!isHydrated) {

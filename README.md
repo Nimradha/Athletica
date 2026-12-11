@@ -1,113 +1,92 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Athletica
 
-# Getting Started
+A cross-platform **React Native CLI (TypeScript)** sports discovery application powered by **TheSportsDB** and **DummyJSON**.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Assignment Topic (Index `234064`)
+- **Domain (Last digit `4`):** **Sports** — Browse teams across major leagues (English Premier League, NBA, NFL, MLB), view detailed team profiles, and save favourites.
+- **Twist (2nd-last digit `6`):** **Smart Search** — Debounced search (`400 ms` delay so API calls and filtering never fire on every keystroke), interactive sport filter chips, and contextual empty states with one-tap filter reset.
 
-## Step 1: Start Metro
+---
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Core Features
+1. **Authentication & Secure Token Storage**
+   - Registration (`POST https://dummyjson.com/users/add` → redirects to Login) and Sign In (`POST https://dummyjson.com/auth/login`) with **React Hook Form + Zod** validation.
+   - Auth tokens and sessions are stored exclusively in native secure storage (**iOS Keychain / Android Keystore** via `react-native-keychain`)—never in `AsyncStorage` or `MMKV`.
+   - Displays the signed-in user's name in the Home header and clears the Keychain session on logout.
+2. **Typed Navigation (React Navigation)**
+   - Separate `AuthNavigator` (`Login` ↔ `Register`) and `MainTabNavigator` (`Discover` and `Favourites` bottom tabs with Feather icons).
+   - Nested `HomeStackNavigator` (`Home` → `Details`), passing strictly typed `{ itemId: string }` params to `Details`.
+3. **Sports Discovery & Smart Search**
+   - Curated multi-league feed and live search via **TheSportsDB** (`v1/json/3`).
+   - Debounced `SearchBar`, horizontal `FilterChips`, responsive 1/2-column `SportCard` grid, pull-to-refresh, and unified **Loading**, **Error (with Retry)**, and **Empty** states.
+4. **Team Details Screen**
+   - Receives only `itemId`, independently fetches team details via `lookupteam.php?id=<id>`, displays quick facts, stadium info, biography, website link, and favourite toggle.
+5. **Favourites & Persistence**
+   - Add/remove favourites from both the discovery list and Details screen, browse them in the Favourites tab, and persist across restarts using `@react-native-async-storage/async-storage`.
+6. **Consistent Design System & Accessibility**
+   - Centralized theme tokens (`colors`, `spacing`, `radii`, `typography`, `touchTarget = 48`) under `src/theme/`.
+   - **Feather icons** (`react-native-vector-icons/Feather`) used across the entire app, with minimum `48 dp` (`>= 44 pt`) touch targets.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
 
-```sh
-# Using npm
-npm start
+## State Management Architecture & Rationale
 
-# OR using Yarn
-yarn start
+**Choice:** **Redux Toolkit** combining **RTK Query** (for remote server state) and **Async Thunks (`createAsyncThunk`)** (for native device storage & local client state).
+
+### Why RTK Query + Async Thunks over Redux-Saga or Manual Thunks?
+1. **Server State belongs in RTK Query (`authApi`, `sportsApi`):**
+   - Remote HTTP requests to DummyJSON and TheSportsDB benefit directly from RTK Query's built-in **caching**, **request deduplication**, **response normalization** (`transformResponse` / `mapTeamDto`), and automatic **`isLoading` / `isFetching` / `isError` / `refetch`** flags.
+   - Writing manual `loading`/`error` reducers for every endpoint (or generator sagas) adds boilerplate and increases the risk of stale state bugs.
+   - Because `DetailsScreen` receives only `{ itemId }`, `useGetTeamByIdQuery(itemId)` fetches independently while caching visited teams automatically.
+2. **Client & Device-Persisted State belongs in RTK Slices + Thunks (`authSlice`, `favouritesSlice`):**
+   - Native asynchronous storage (`react-native-keychain` for auth tokens and `AsyncStorage` for favourites) is not HTTP server state. `createAsyncThunk` cleanly encapsulates side effects (`hydrateAuth`, `persistAuthSession`, `logoutUser`, `hydrateFavourites`, `toggleFavouriteAndPersist`) while keeping the slice reducers pure, synchronous, and straightforward to unit-test with Jest.
+3. **Why not Redux-Saga?**
+   - Redux-Saga excels at complex, long-running multi-step event orchestrations (e.g., WebSocket channels, competing race conditions, or cancellable background workflows). For a discovery app with REST endpoints and straightforward Keychain/AsyncStorage persistence, RTK Query + `createAsyncThunk` delivers stronger TypeScript inference, less boilerplate, and cleaner maintainability.
+
+---
+
+## Project Structure
+
+```text
+src/
+├── app/                      # App entry, Redux store, typed hooks
+│   ├── App.tsx
+│   ├── hooks.ts
+│   └── store.ts
+├── features/
+│   ├── auth/                 # DummyJSON auth, Zod schemas, Keychain storage, authSlice
+│   ├── sports/               # TheSportsDB RTK Query API, useDebounce, Home & Details screens
+│   └── favourites/           # AsyncStorage persistence, favouritesSlice, FavouritesScreen
+├── navigation/               # Typed Auth, Bottom Tabs, Home stack, and Root navigators
+├── shared/                   # Reusable accessible components (AppButton, IconButton, StateView) & utils
+└── theme/                    # Centralized design tokens (colors, spacing, typography)
 ```
 
-## Step 2: Build and run your app
+---
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## Getting Started
 
-### Android
+### Prerequisites
+- Node.js `>= 22.11`
+- Java JDK 17–21 & Android Studio / Android SDK (`ANDROID_HOME` configured)
+- *(iOS)* macOS with Xcode & CocoaPods (`cd ios && pod install`)
 
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+### Install & Run
+```bash
+npm install
+npm run android   # or: npm run ios (macOS)
 ```
 
-### iOS
+### Demo Credentials (DummyJSON)
+- **Username:** `emilys`
+- **Password:** `emilyspass`
+*(You can also tap the demo account helper on the Sign In screen, or test the Register flow first.)*
 
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
+---
 
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+## Quality Checks & Testing
+```bash
+npx tsc --noEmit  # TypeScript type-check
+npm run lint      # ESLint (0 errors)
+npm test          # Jest unit tests
 ```
-
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
-
-```sh
-npx react-native spm update
-```
-
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
-
-```sh
-npx react-native spm add --deintegrate
-```
-
-#### Using CocoaPods instead
-
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
-
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
-
-To switch an existing app from Swift Package Manager to CocoaPods, run:
-
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
-
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.

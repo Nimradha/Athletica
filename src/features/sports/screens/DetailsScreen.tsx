@@ -11,11 +11,16 @@ import {
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Feather from 'react-native-vector-icons/Feather';
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { HomeStackParamList } from '../../../navigation/types';
 import { AppButton } from '../../../shared/components/AppButton';
 import { IconButton } from '../../../shared/components/IconButton';
 import { StateView } from '../../../shared/components/StateView';
 import { colors, radii, spacing, typography } from '../../../theme';
+import {
+  selectIsFavourite,
+  toggleFavouriteAndPersist,
+} from '../../favourites/store/favouritesSlice';
 import { useGetTeamByIdQuery } from '../api/sportsApi';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Details'>;
@@ -40,6 +45,9 @@ const FactItem: React.FC<FactItemProps> = ({ icon, label, value }) => (
 
 export const DetailsScreen: React.FC<Props> = ({ navigation, route }) => {
   const { itemId } = route.params;
+  const dispatch = useAppDispatch();
+  const isFavourite = useAppSelector(state => selectIsFavourite(state, itemId));
+
   const {
     data: team,
     isLoading,
@@ -48,13 +56,15 @@ export const DetailsScreen: React.FC<Props> = ({ navigation, route }) => {
     refetch,
   } = useGetTeamByIdQuery(itemId);
 
-  const [isFavourite, setIsFavourite] = useState(false);
   const [badgeFailed, setBadgeFailed] = useState(false);
   const [bannerFailed, setBannerFailed] = useState(false);
 
   const handleToggleFavourite = useCallback(() => {
-    setIsFavourite(prev => !prev);
-  }, []);
+    if (!team) {
+      return;
+    }
+    dispatch(toggleFavouriteAndPersist(team));
+  }, [dispatch, team]);
 
   const renderHeaderFavourite = useCallback(() => {
     if (!team) {
