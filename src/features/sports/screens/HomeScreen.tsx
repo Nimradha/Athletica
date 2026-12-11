@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import {
   Alert,
   FlatList,
+  Modal,
+  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
@@ -10,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import Feather from 'react-native-vector-icons/Feather';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { HomeStackParamList } from '../../../navigation/types';
 import { IconButton } from '../../../shared/components/IconButton';
@@ -18,7 +21,7 @@ import {
   filterTeams,
   formatDisplayName,
 } from '../../../shared/utils/filterHelpers';
-import { colors, spacing, typography } from '../../../theme';
+import { colors, radii, spacing, touchTarget, typography } from '../../../theme';
 import { logoutUser } from '../../auth/store/authSlice';
 import {
   selectFavourites,
@@ -32,7 +35,11 @@ import { FilterChips } from '../components/FilterChips';
 import { SearchBar } from '../components/SearchBar';
 import { SportCard } from '../components/SportCard';
 import { useDebounce } from '../hooks/useDebounce';
-import { SportFilter, SportTeam } from '../types/sports.types';
+import {
+  SPORT_FILTER_CHIPS,
+  SportFilter,
+  SportTeam,
+} from '../types/sports.types';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Home'>;
 
@@ -49,6 +56,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
   const [searchInput, setSearchInput] = useState('');
   const [selectedSport, setSelectedSport] = useState<SportFilter>('All');
+  const [menuVisible, setMenuVisible] = useState(false);
 
   const debouncedQuery = useDebounce(searchInput, 400);
   const trimmedDebounced = debouncedQuery.trim();
@@ -73,10 +81,32 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
     skip: !isRemoteSearch,
   });
 
+  const availableChips = useMemo(() => {
+    const dynamicSports = new Set<string>(SPORT_FILTER_CHIPS);
+    for (const team of featuredTeams) {
+      if (team.sport) {
+        dynamicSports.add(team.sport);
+      }
+    }
+    return Array.from(dynamicSports);
+  }, [featuredTeams]);
+
   const displayedTeams = useMemo(() => {
-    const source = isRemoteSearch ? searchResults : featuredTeams;
-    const localQuery = isRemoteSearch ? '' : trimmedDebounced;
-    return filterTeams(source, selectedSport, localQuery);
+    if (!isRemoteSearch) {
+      return filterTeams(featuredTeams, selectedSport, trimmedDebounced);
+    }
+
+    const merged = new Map<string, SportTeam>();
+    for (const team of searchResults) {
+      merged.set(team.id, team);
+    }
+    for (const team of filterTeams(featuredTeams, 'All', trimmedDebounced)) {
+      if (!merged.has(team.id)) {
+        merged.set(team.id, team);
+      }
+    }
+
+    return filterTeams(Array.from(merged.values()), selectedSport, '');
   }, [
     featuredTeams,
     isRemoteSearch,
@@ -113,6 +143,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleLogout = () => {
+    setMenuVisible(false);
     Alert.alert('Sign Out', 'Are you sure you want to sign out of Athletica?', [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -146,15 +177,15 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
   const emptyMessage = (() => {
     if (trimmedDebounced && selectedSport !== 'All') {
-      return `No ${selectedSport} teams matched "${trimmedDebounced}". Try another search or switch sport chips.`;
+      return `No Sri Lanka ${selectedSport} teams matched "${trimmedDebounced}". Try another search or switch sport chips.`;
     }
     if (trimmedDebounced) {
-      return `No teams matched "${trimmedDebounced}". Try a different team or league name.`;
+      return `No Sri Lanka teams matched "${trimmedDebounced}". Try searching a Sri Lankan team or league name.`;
     }
     if (selectedSport !== 'All') {
-      return `No ${selectedSport} teams available right now.`;
+      return `No Sri Lanka ${selectedSport} teams available right now.`;
     }
-    return 'No sports teams found. Pull down or tap refresh to try again.';
+    return 'No Sri Lanka sports teams found. Pull down or tap refresh to try again.';
   })();
 
   return (
@@ -162,29 +193,69 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <Text style={[typography.caption, styles.greeting]}>
-            Athletica · Discover
+            Athletica · Sri Lanka Sports
           </Text>
           <Text style={[typography.h2, styles.userName]} numberOfLines={1}>
             Hi, {displayName}
           </Text>
         </View>
         <IconButton
-          iconName="log-out"
-          onPress={handleLogout}
-          accessibilityLabel="Sign out"
-          color={colors.danger}
-          backgroundColor={colors.dangerSoft}
+          iconName="menu"
+          onPress={() => setMenuVisible(true)}
+          accessibilityLabel="Open menu"
+          color={colors.textPrimary}
+          backgroundColor={colors.surfaceAlt}
         />
       </View>
+
+      <Modal
+        visible={menuVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMenuVisible(false)}>
+        <Pressable
+          style={styles.menuBackdrop}
+          onPress={() => setMenuVisible(false)}>
+          <Pressable style={styles.menuCard} onPress={() => {}}>
+            <View style={styles.menuUserSection}>
+              <Text style={[typography.label, styles.menuUserName]}>
+                {displayName}
+              </Text>
+              {user?.username ? (
+                <Text style={[typography.caption, styles.menuUserHandle]}>
+                  @{user.username}
+                </Text>
+              ) : null}
+            </View>
+            <View style={styles.menuDivider} />
+            <Pressable
+              onPress={handleLogout}
+              accessibilityRole="button"
+              accessibilityLabel="Logout"
+              style={({ pressed }) => [
+                styles.menuItem,
+                pressed && styles.menuItemPressed,
+              ]}>
+              <Feather name="log-out" size={18} color={colors.danger} />
+              <Text style={[typography.label, styles.logoutLabel]}>Logout</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       <View style={styles.controls}>
         <SearchBar
           value={searchInput}
           onChangeText={setSearchInput}
           onClear={() => setSearchInput('')}
+          placeholder="Search Sri Lanka teams, leagues..."
           isSearching={isDebouncing || (isRemoteSearch && isSearchFetching)}
         />
-        <FilterChips selected={selectedSport} onSelect={setSelectedSport} />
+        <FilterChips
+          selected={selectedSport}
+          onSelect={setSelectedSport}
+          chips={availableChips}
+        />
         <View style={styles.statusRow}>
           <Text style={[typography.caption, styles.statusText]}>
             {isDebouncing
@@ -307,5 +378,49 @@ const styles = StyleSheet.create({
   },
   gridCell: {
     flex: 1,
+  },
+  menuBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.25)',
+    alignItems: 'flex-end',
+    paddingTop: 68,
+    paddingRight: spacing.lg,
+  },
+  menuCard: {
+    width: 210,
+    backgroundColor: colors.surface,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    overflow: 'hidden',
+    elevation: 6,
+  },
+  menuUserSection: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+  },
+  menuUserName: {
+    color: colors.textPrimary,
+  },
+  menuUserHandle: {
+    color: colors.textMuted,
+    marginTop: 2,
+  },
+  menuDivider: {
+    height: 1,
+    backgroundColor: colors.borderLight,
+  },
+  menuItem: {
+    minHeight: touchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
+    gap: spacing.sm,
+  },
+  menuItemPressed: {
+    backgroundColor: colors.dangerSoft,
+  },
+  logoutLabel: {
+    color: colors.danger,
   },
 });

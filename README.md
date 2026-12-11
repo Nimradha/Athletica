@@ -3,7 +3,7 @@
 A cross-platform **React Native CLI (TypeScript)** sports discovery application powered by **TheSportsDB** and **DummyJSON**.
 
 ## Assignment Topic (Index `234064`)
-- **Domain (Last digit `4`):** **Sports** — Browse teams across major leagues (English Premier League, NBA, NFL, MLB), view detailed team profiles, and save favourites.
+- **Domain (Last digit `4`):** **Sports** — Browse **Sri Lanka** sports teams and leagues (Sri Lanka national teams, Lanka Premier League, cricket, soccer, rugby, and more), view detailed team profiles, and save favourites.
 - **Twist (2nd-last digit `6`):** **Smart Search** — Debounced search (`400 ms` delay so API calls and filtering never fire on every keystroke), interactive sport filter chips, and contextual empty states with one-tap filter reset.
 
 ---
@@ -17,7 +17,7 @@ A cross-platform **React Native CLI (TypeScript)** sports discovery application 
    - Separate `AuthNavigator` (`Login` ↔ `Register`) and `MainTabNavigator` (`Discover` and `Favourites` bottom tabs with Feather icons).
    - Nested `HomeStackNavigator` (`Home` → `Details`), passing strictly typed `{ itemId: string }` params to `Details`.
 3. **Sports Discovery & Smart Search**
-   - Curated multi-league feed and live search via **TheSportsDB** (`v1/json/3`).
+   - Curated multi-league feed and live search via **TheSportsDB** (`v1/json/123`).
    - Debounced `SearchBar`, horizontal `FilterChips`, responsive 1/2-column `SportCard` grid, pull-to-refresh, and unified **Loading**, **Error (with Retry)**, and **Empty** states.
 4. **Team Details Screen**
    - Receives only `itemId`, independently fetches team details via `lookupteam.php?id=<id>`, displays quick facts, stadium info, biography, website link, and favourite toggle.

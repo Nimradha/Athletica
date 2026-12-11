@@ -40,11 +40,11 @@ export interface TheSportsDBResponse {
 
 export const SPORT_FILTER_CHIPS = [
   'All',
+  'Cricket',
   'Soccer',
+  'Rugby',
   'Basketball',
-  'American Football',
-  'Baseball',
 ] as const;
 
-export type SportFilter = (typeof SPORT_FILTER_CHIPS)[number];
+export type SportFilter = string;
 

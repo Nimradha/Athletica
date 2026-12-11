@@ -7,27 +7,33 @@ import { SPORT_FILTER_CHIPS, SportFilter } from '../types/sports.types';
 interface FilterChipsProps {
   selected: SportFilter;
   onSelect: (sport: SportFilter) => void;
+  chips?: readonly string[];
 }
 
-const CHIP_ICONS: Record<SportFilter, string> = {
+const CHIP_ICONS: Record<string, string> = {
   All: 'grid',
+  Cricket: 'activity',
   Soccer: 'globe',
+  Rugby: 'shield',
   Basketball: 'target',
-  'American Football': 'shield',
-  Baseball: 'disc',
+  Volleyball: 'disc',
+  Netball: 'circle',
+  Motorsport: 'zap',
 };
 
 export const FilterChips: React.FC<FilterChipsProps> = ({
   selected,
   onSelect,
+  chips = SPORT_FILTER_CHIPS,
 }) => {
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.row}>
-      {SPORT_FILTER_CHIPS.map(sport => {
+      {chips.map(sport => {
         const isActive = sport === selected;
+        const iconName = CHIP_ICONS[sport] ?? 'award';
         return (
           <Pressable
             key={sport}
@@ -41,7 +47,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
               pressed && styles.chipPressed,
             ]}>
             <Feather
-              name={CHIP_ICONS[sport]}
+              name={iconName}
               size={15}
               color={isActive ? colors.textInverse : colors.textSecondary}
               style={styles.icon}
@@ -95,4 +101,3 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
 });
-

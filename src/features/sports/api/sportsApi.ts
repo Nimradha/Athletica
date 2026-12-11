@@ -1,15 +1,17 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { isSriLankaTeam } from '../../../shared/utils/filterHelpers';
 import {
   SportTeam,
   TheSportsDBResponse,
   TheSportsDBTeamDTO,
 } from '../types/sports.types';
 
-const FEATURED_LEAGUES = [
-  'English Premier League',
-  'NBA',
-  'NFL',
-  'MLB',
+const SRI_LANKA_ENDPOINTS = [
+  'searchteams.php?t=Sri%20Lanka',
+  'search_all_teams.php?l=Lanka%20Premier%20League',
+  'search_all_teams.php?s=Cricket&c=Sri%20Lanka',
+  'search_all_teams.php?s=Soccer&c=Sri%20Lanka',
+  'search_all_teams.php?s=Rugby&c=Sri%20Lanka',
 ] as const;
 
 export function mapTeamDto(dto: TheSportsDBTeamDTO): SportTeam {
@@ -18,8 +20,8 @@ export function mapTeamDto(dto: TheSportsDBTeamDTO): SportTeam {
     name: dto.strTeam,
     shortName: dto.strTeamShort ?? undefined,
     sport: dto.strSport ?? 'Sports',
-    league: dto.strLeague ?? 'International',
-    country: dto.strCountry ?? 'Global',
+    league: dto.strLeague ?? 'Sri Lanka',
+    country: dto.strCountry ?? 'Sri Lanka',
     formedYear: dto.intFormedYear ?? undefined,
     stadium: dto.strStadium ?? undefined,
     stadiumLocation: dto.strLocation ?? undefined,
@@ -34,24 +36,18 @@ export function mapTeamDto(dto: TheSportsDBTeamDTO): SportTeam {
 export const sportsApi = createApi({
   reducerPath: 'sportsApi',
   baseQuery: fetchBaseQuery({
-    baseUrl: 'https://www.thesportsdb.com/api/v1/json/3/',
+    baseUrl: 'https://www.thesportsdb.com/api/v1/json/123/',
   }),
   endpoints: builder => ({
     getFeaturedTeams: builder.query<SportTeam[], void>({
       async queryFn(_arg, _queryApi, _extraOptions, fetchWithBQ) {
-        const results = await Promise.all(
-          FEATURED_LEAGUES.map(league =>
-            fetchWithBQ(
-              `search_all_teams.php?l=${encodeURIComponent(league)}`,
-            ),
-          ),
-        );
-
         const seenIds = new Set<string>();
         const teams: SportTeam[] = [];
-        let firstError = results[0]?.error;
+        let firstError: unknown;
 
-        for (const result of results) {
+        for (const endpoint of SRI_LANKA_ENDPOINTS) {
+          const result = await fetchWithBQ(endpoint);
+
           if (result.error) {
             if (!firstError) {
               firstError = result.error;
@@ -60,19 +56,24 @@ export const sportsApi = createApi({
           }
 
           const payload = result.data as TheSportsDBResponse | undefined;
-          const leagueTeams = payload?.teams ?? [];
-          for (const dto of leagueTeams) {
-            if (dto.idTeam && !seenIds.has(dto.idTeam)) {
+          const fetchedTeams = payload?.teams ?? [];
+          for (const dto of fetchedTeams) {
+            if (!dto.idTeam || seenIds.has(dto.idTeam)) {
+              continue;
+            }
+            const mapped = mapTeamDto(dto);
+            if (isSriLankaTeam(mapped)) {
               seenIds.add(dto.idTeam);
-              teams.push(mapTeamDto(dto));
+              teams.push(mapped);
             }
           }
         }
 
         if (teams.length === 0 && firstError) {
-          return { error: firstError };
+          return { error: firstError as never };
         }
 
+        teams.sort((a, b) => a.name.localeCompare(b.name));
         return { data: teams };
       },
     }),
@@ -84,15 +85,66 @@ export const sportsApi = createApi({
         if (!response?.teams) {
           return [];
         }
-        return response.teams.map(mapTeamDto);
+        return response.teams.map(mapTeamDto).filter(isSriLankaTeam);
       },
     }),
 
     getTeamById: builder.query<SportTeam | null, string>({
-      query: teamId => `lookupteam.php?id=${encodeURIComponent(teamId)}`,
-      transformResponse: (response: TheSportsDBResponse): SportTeam | null => {
-        const first = response?.teams?.[0];
-        return first ? mapTeamDto(first) : null;
+      async queryFn(teamId, queryApi, _extraOptions, fetchWithBQ) {
+        const result = await fetchWithBQ(
+          `lookupteam.php?id=${encodeURIComponent(teamId)}`,
+        );
+
+        if (result.error) {
+          return { error: result.error };
+        }
+
+        const payload = result.data as TheSportsDBResponse | undefined;
+        const first = payload?.teams?.[0];
+        if (first && first.idTeam === teamId) {
+          return { data: mapTeamDto(first) };
+        }
+
+        // On TheSportsDB's free key (123), lookupteam.php may return a placeholder
+        // team instead of the requested ID. When that happens, resolve the matching
+        // team name from cached API/favourites state and fetch full details via searchteams.php.
+        const state = queryApi.getState() as {
+          favourites?: { items?: SportTeam[] };
+          sportsApi?: {
+            queries?: Record<string, { data?: unknown } | undefined>;
+          };
+        };
+
+        const cachedLists: SportTeam[] = [
+          ...(state.favourites?.items ?? []),
+        ];
+        const queries = state.sportsApi?.queries ?? {};
+        for (const entry of Object.values(queries)) {
+          if (Array.isArray(entry?.data)) {
+            cachedLists.push(...(entry.data as SportTeam[]));
+          }
+        }
+
+        const cachedMatch = cachedLists.find(team => team.id === teamId);
+        if (cachedMatch) {
+          const searchResult = await fetchWithBQ(
+            `searchteams.php?t=${encodeURIComponent(cachedMatch.name)}`,
+          );
+          if (!searchResult.error) {
+            const searchPayload = searchResult.data as
+              | TheSportsDBResponse
+              | undefined;
+            const exact = searchPayload?.teams?.find(
+              dto => dto.idTeam === teamId,
+            );
+            if (exact) {
+              return { data: mapTeamDto(exact) };
+            }
+          }
+          return { data: cachedMatch };
+        }
+
+        return { data: first ? mapTeamDto(first) : null };
       },
     }),
   }),
@@ -103,4 +155,3 @@ export const {
   useSearchTeamsQuery,
   useGetTeamByIdQuery,
 } = sportsApi;
-

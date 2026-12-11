@@ -1,6 +1,20 @@
 import { SportTeam } from '../../features/sports/types/sports.types';
 
 /**
+ * Checks whether a team belongs to Sri Lanka (by country, name, or league).
+ */
+export function isSriLankaTeam(team: SportTeam): boolean {
+  const country = team.country.toLowerCase();
+  const name = team.name.toLowerCase();
+  const league = team.league.toLowerCase();
+  return (
+    country.includes('sri lanka') ||
+    name.includes('sri lanka') ||
+    league.includes('lanka')
+  );
+}
+
+/**
  * Filters a list of sports teams by an optional sport category chip and search query.
  */
 export function filterTeams(
