@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Alert,
   FlatList,
@@ -13,7 +13,13 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { MainTabParamList } from '../../../navigation/types';
 import { IconButton } from '../../../shared/components/IconButton';
 import { StateView } from '../../../shared/components/StateView';
-import { colors, layout, spacing, typography } from '../../../theme';
+import {
+  layout,
+  spacing,
+  ThemeColors,
+  typography,
+  useTheme,
+} from '../../../theme';
 import { SportCard } from '../../sports/components/SportCard';
 import { SportTeam } from '../../sports/types/sports.types';
 import {
@@ -25,6 +31,9 @@ import {
 type Props = BottomTabScreenProps<MainTabParamList, 'FavouritesTab'>;
 
 export const FavouritesScreen: React.FC<Props> = ({ navigation }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const dispatch = useAppDispatch();
   const favourites = useAppSelector(selectFavourites);
   const { width } = useWindowDimensions();
@@ -124,51 +133,52 @@ export const FavouritesScreen: React.FC<Props> = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
-  },
-  headerLeft: {
-    flex: 1,
-    marginRight: spacing.md,
-  },
-  eyebrow: {
-    color: colors.accent,
-    textTransform: 'uppercase',
-    letterSpacing: 0.7,
-    fontWeight: '600',
-  },
-  title: {
-    color: colors.textPrimary,
-    marginTop: 2,
-  },
-  countText: {
-    color: colors.textMuted,
-    marginTop: 2,
-  },
-  listContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  emptyListContent: {
-    flexGrow: 1,
-  },
-  gridRow: {
-    gap: spacing.md,
-  },
-  gridCell: {
-    flex: 1,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.md,
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.borderLight,
+    },
+    headerLeft: {
+      flex: 1,
+      marginRight: spacing.md,
+    },
+    eyebrow: {
+      color: colors.accent,
+      textTransform: 'uppercase',
+      letterSpacing: 0.7,
+      fontWeight: '600',
+    },
+    title: {
+      color: colors.textPrimary,
+      marginTop: 2,
+    },
+    countText: {
+      color: colors.textMuted,
+      marginTop: 2,
+    },
+    listContent: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    emptyListContent: {
+      flexGrow: 1,
+    },
+    gridRow: {
+      gap: spacing.md,
+    },
+    gridCell: {
+      flex: 1,
+    },
+  });

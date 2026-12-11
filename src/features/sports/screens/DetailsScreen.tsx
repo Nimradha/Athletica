@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Image,
@@ -16,7 +16,14 @@ import { HomeStackParamList } from '../../../navigation/types';
 import { AppButton } from '../../../shared/components/AppButton';
 import { IconButton } from '../../../shared/components/IconButton';
 import { StateView } from '../../../shared/components/StateView';
-import { colors, layout, radii, spacing, typography } from '../../../theme';
+import {
+  layout,
+  radii,
+  spacing,
+  ThemeColors,
+  typography,
+  useTheme,
+} from '../../../theme';
 import {
   selectIsFavourite,
   toggleFavouriteAndPersist,
@@ -29,9 +36,17 @@ interface FactItemProps {
   icon: string;
   label: string;
   value: string;
+  colors: ThemeColors;
+  styles: ReturnType<typeof createStyles>;
 }
 
-const FactItem: React.FC<FactItemProps> = ({ icon, label, value }) => (
+const FactItem: React.FC<FactItemProps> = ({
+  icon,
+  label,
+  value,
+  colors,
+  styles,
+}) => (
   <View style={styles.factCard}>
     <View style={styles.factHeader}>
       <Feather name={icon} size={15} color={colors.accent} />
@@ -45,6 +60,9 @@ const FactItem: React.FC<FactItemProps> = ({ icon, label, value }) => (
 
 export const DetailsScreen: React.FC<Props> = ({ navigation, route }) => {
   const { itemId } = route.params;
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const dispatch = useAppDispatch();
   const isFavourite = useAppSelector(state => selectIsFavourite(state, itemId));
 
@@ -84,7 +102,7 @@ export const DetailsScreen: React.FC<Props> = ({ navigation, route }) => {
         size={20}
       />
     );
-  }, [handleToggleFavourite, isFavourite, team]);
+  }, [colors.danger, colors.dangerSoft, colors.textSecondary, handleToggleFavourite, isFavourite, team]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -213,21 +231,33 @@ export const DetailsScreen: React.FC<Props> = ({ navigation, route }) => {
       </View>
 
       <View style={styles.factsGrid}>
-        <FactItem icon="globe" label="Country" value={team.country} />
+        <FactItem
+          icon="globe"
+          label="Country"
+          value={team.country}
+          colors={colors}
+          styles={styles}
+        />
         <FactItem
           icon="calendar"
           label="Founded"
           value={team.formedYear || 'N/A'}
+          colors={colors}
+          styles={styles}
         />
         <FactItem
           icon="map-pin"
           label="Stadium"
           value={team.stadium || 'Not listed'}
+          colors={colors}
+          styles={styles}
         />
         <FactItem
           icon="users"
           label="Capacity"
           value={team.stadiumCapacity || 'Not listed'}
+          colors={colors}
+          styles={styles}
         />
       </View>
 
@@ -267,149 +297,150 @@ export const DetailsScreen: React.FC<Props> = ({ navigation, route }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  stateContainer: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xxl,
-    width: '100%',
-    maxWidth: layout.contentMaxWidth,
-    alignSelf: 'center',
-  },
-  heroCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    marginBottom: spacing.lg,
-  },
-  bannerImage: {
-    width: '100%',
-    height: 110,
-    backgroundColor: colors.primary,
-  },
-  bannerFallback: {
-    width: '100%',
-    height: 76,
-    backgroundColor: colors.primary,
-  },
-  heroBody: {
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
-    marginTop: -42,
-  },
-  badgeWrapper: {
-    width: 88,
-    height: 88,
-    borderRadius: radii.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.borderLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  badgeImage: {
-    width: 72,
-    height: 72,
-  },
-  teamName: {
-    color: colors.textPrimary,
-    textAlign: 'center',
-  },
-  pillRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-  },
-  sportPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.accentSoft,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.pill,
-  },
-  sportPillText: {
-    color: colors.primary,
-    fontWeight: '600',
-  },
-  leaguePill: {
-    backgroundColor: colors.surfaceAlt,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.pill,
-  },
-  leaguePillText: {
-    color: colors.textSecondary,
-  },
-  favouriteButton: {
-    marginTop: spacing.lg,
-    alignSelf: 'stretch',
-  },
-  factsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
-    marginBottom: spacing.lg,
-  },
-  factCard: {
-    flexBasis: '47%',
-    flexGrow: 1,
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-  },
-  factHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    marginBottom: spacing.xs,
-  },
-  factLabel: {
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  factValue: {
-    color: colors.textPrimary,
-  },
-  sectionCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    marginBottom: spacing.md,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  sectionTitle: {
-    color: colors.textPrimary,
-  },
-  sectionBody: {
-    color: colors.textSecondary,
-  },
-  websiteButton: {
-    marginTop: spacing.xs,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    stateContainer: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: spacing.lg,
+      paddingBottom: spacing.xxl,
+      width: '100%',
+      maxWidth: layout.contentMaxWidth,
+      alignSelf: 'center',
+    },
+    heroCard: {
+      backgroundColor: colors.surface,
+      borderRadius: radii.lg,
+      overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: colors.borderLight,
+      marginBottom: spacing.lg,
+    },
+    bannerImage: {
+      width: '100%',
+      height: 110,
+      backgroundColor: colors.heroBanner,
+    },
+    bannerFallback: {
+      width: '100%',
+      height: 76,
+      backgroundColor: colors.heroBanner,
+    },
+    heroBody: {
+      alignItems: 'center',
+      paddingHorizontal: spacing.lg,
+      paddingBottom: spacing.lg,
+      marginTop: -42,
+    },
+    badgeWrapper: {
+      width: 88,
+      height: 88,
+      borderRadius: radii.lg,
+      backgroundColor: colors.surface,
+      borderWidth: 2,
+      borderColor: colors.borderLight,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.sm,
+      marginBottom: spacing.md,
+    },
+    badgeImage: {
+      width: 72,
+      height: 72,
+    },
+    teamName: {
+      color: colors.textPrimary,
+      textAlign: 'center',
+    },
+    pillRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
+      gap: spacing.sm,
+      marginTop: spacing.sm,
+    },
+    sportPill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+      backgroundColor: colors.accentSoft,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs,
+      borderRadius: radii.pill,
+    },
+    sportPillText: {
+      color: colors.primary,
+      fontWeight: '600',
+    },
+    leaguePill: {
+      backgroundColor: colors.surfaceAlt,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs,
+      borderRadius: radii.pill,
+    },
+    leaguePillText: {
+      color: colors.textSecondary,
+    },
+    favouriteButton: {
+      marginTop: spacing.lg,
+      alignSelf: 'stretch',
+    },
+    factsGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.md,
+      marginBottom: spacing.lg,
+    },
+    factCard: {
+      flexBasis: '47%',
+      flexGrow: 1,
+      backgroundColor: colors.surface,
+      borderRadius: radii.md,
+      padding: spacing.md,
+      borderWidth: 1,
+      borderColor: colors.borderLight,
+    },
+    factHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+      marginBottom: spacing.xs,
+    },
+    factLabel: {
+      color: colors.textMuted,
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
+    },
+    factValue: {
+      color: colors.textPrimary,
+    },
+    sectionCard: {
+      backgroundColor: colors.surface,
+      borderRadius: radii.lg,
+      padding: spacing.lg,
+      borderWidth: 1,
+      borderColor: colors.borderLight,
+      marginBottom: spacing.md,
+    },
+    sectionHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      marginBottom: spacing.sm,
+    },
+    sectionTitle: {
+      color: colors.textPrimary,
+    },
+    sectionBody: {
+      color: colors.textSecondary,
+    },
+    websiteButton: {
+      marginTop: spacing.xs,
+    },
+  });

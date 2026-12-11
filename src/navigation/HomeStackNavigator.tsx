@@ -2,12 +2,14 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { DetailsScreen } from '../features/sports/screens/DetailsScreen';
 import { HomeScreen } from '../features/sports/screens/HomeScreen';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 import { HomeStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
 export const HomeStackNavigator: React.FC = () => {
+  const { colors } = useTheme();
+
   return (
     <Stack.Navigator
       screenOptions={{
@@ -28,4 +30,3 @@ export const HomeStackNavigator: React.FC = () => {
     </Stack.Navigator>
   );
 };
-

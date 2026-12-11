@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -9,7 +9,14 @@ import {
   ViewStyle,
 } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
-import { colors, radii, spacing, touchTarget, typography } from '../../theme';
+import {
+  radii,
+  spacing,
+  ThemeColors,
+  touchTarget,
+  typography,
+  useTheme,
+} from '../../theme';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger';
 
@@ -34,6 +41,8 @@ export const AppButton: React.FC<AppButtonProps> = ({
   style,
   testID,
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const isDisabled = disabled || loading;
 
   const textColor =
@@ -51,7 +60,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        variantStyles[variant],
+        styles[variant],
         pressed && !isDisabled && styles.pressed,
         isDisabled && styles.disabled,
         style,
@@ -75,45 +84,42 @@ export const AppButton: React.FC<AppButtonProps> = ({
   );
 };
 
-const variantStyles = StyleSheet.create({
-  primary: {
-    backgroundColor: colors.accent,
-  },
-  secondary: {
-    backgroundColor: colors.surfaceAlt,
-  },
-  outline: {
-    backgroundColor: 'transparent',
-    borderWidth: 1.5,
-    borderColor: colors.border,
-  },
-  danger: {
-    backgroundColor: colors.danger,
-  },
-});
-
-const styles = StyleSheet.create({
-  base: {
-    minHeight: touchTarget,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderRadius: radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  content: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  icon: {
-    marginRight: spacing.sm,
-  },
-  pressed: {
-    opacity: 0.85,
-  },
-  disabled: {
-    opacity: 0.55,
-  },
-});
-
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      minHeight: touchTarget,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.md,
+      borderRadius: radii.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    primary: {
+      backgroundColor: colors.accent,
+    },
+    secondary: {
+      backgroundColor: colors.surfaceAlt,
+    },
+    outline: {
+      backgroundColor: 'transparent',
+      borderWidth: 1.5,
+      borderColor: colors.border,
+    },
+    danger: {
+      backgroundColor: colors.danger,
+    },
+    content: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    icon: {
+      marginRight: spacing.sm,
+    },
+    pressed: {
+      opacity: 0.85,
+    },
+    disabled: {
+      opacity: 0.55,
+    },
+  });

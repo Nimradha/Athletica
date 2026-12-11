@@ -1,7 +1,14 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
-import { colors, radii, spacing, touchTarget, typography } from '../../../theme';
+import {
+  radii,
+  spacing,
+  ThemeColors,
+  touchTarget,
+  typography,
+  useTheme,
+} from '../../../theme';
 import { SPORT_FILTER_CHIPS, SportFilter } from '../types/sports.types';
 
 interface FilterChipsProps {
@@ -26,6 +33,9 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
   onSelect,
   chips = SPORT_FILTER_CHIPS,
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <ScrollView
       horizontal
@@ -66,38 +76,39 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  row: {
-    paddingVertical: spacing.xs,
-    gap: spacing.sm,
-  },
-  chip: {
-    minHeight: touchTarget,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-  },
-  chipActive: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
-  },
-  chipInactive: {
-    backgroundColor: colors.surface,
-    borderColor: colors.borderLight,
-  },
-  chipPressed: {
-    opacity: 0.8,
-  },
-  icon: {
-    marginRight: spacing.xs,
-  },
-  labelActive: {
-    color: colors.textInverse,
-    fontWeight: '600',
-  },
-  labelInactive: {
-    color: colors.textSecondary,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    row: {
+      paddingVertical: spacing.xs,
+      gap: spacing.sm,
+    },
+    chip: {
+      minHeight: touchTarget,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: spacing.md,
+      borderRadius: radii.pill,
+      borderWidth: 1,
+    },
+    chipActive: {
+      backgroundColor: colors.accent,
+      borderColor: colors.accent,
+    },
+    chipInactive: {
+      backgroundColor: colors.surface,
+      borderColor: colors.borderLight,
+    },
+    chipPressed: {
+      opacity: 0.8,
+    },
+    icon: {
+      marginRight: spacing.xs,
+    },
+    labelActive: {
+      color: colors.textInverse,
+      fontWeight: '600',
+    },
+    labelInactive: {
+      color: colors.textSecondary,
+    },
+  });

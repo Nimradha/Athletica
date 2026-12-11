@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -7,7 +7,14 @@ import {
   View,
 } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
-import { colors, radii, spacing, touchTarget, typography } from '../../../theme';
+import {
+  radii,
+  spacing,
+  ThemeColors,
+  touchTarget,
+  typography,
+  useTheme,
+} from '../../../theme';
 
 interface SearchBarProps {
   value: string;
@@ -24,6 +31,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder = 'Search teams, leagues, stadiums...',
   isSearching = false,
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View style={styles.container}>
       <Feather
@@ -60,31 +70,31 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    minHeight: touchTarget,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    borderWidth: 1.5,
-    borderColor: colors.borderLight,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.xs,
-  },
-  searchIcon: {
-    marginRight: spacing.sm,
-  },
-  input: {
-    flex: 1,
-    color: colors.textPrimary,
-    paddingVertical: spacing.sm,
-  },
-  trailingSlot: {
-    minWidth: touchTarget,
-    minHeight: touchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
-
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      minHeight: touchTarget,
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderRadius: radii.md,
+      borderWidth: 1.5,
+      borderColor: colors.borderLight,
+      paddingLeft: spacing.md,
+      paddingRight: spacing.xs,
+    },
+    searchIcon: {
+      marginRight: spacing.sm,
+    },
+    input: {
+      flex: 1,
+      color: colors.textPrimary,
+      paddingVertical: spacing.sm,
+    },
+    trailingSlot: {
+      minWidth: touchTarget,
+      minHeight: touchTarget,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });

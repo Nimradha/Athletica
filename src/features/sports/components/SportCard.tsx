@@ -1,9 +1,15 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { IconButton } from '../../../shared/components/IconButton';
 import { truncateText } from '../../../shared/utils/filterHelpers';
-import { colors, radii, spacing, typography } from '../../../theme';
+import {
+  radii,
+  spacing,
+  ThemeColors,
+  typography,
+  useTheme,
+} from '../../../theme';
 import { SportTeam } from '../types/sports.types';
 
 interface SportCardProps {
@@ -19,6 +25,8 @@ export const SportCard: React.FC<SportCardProps> = ({
   isFavourite = false,
   onToggleFavourite,
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
@@ -106,88 +114,88 @@ export const SportCard: React.FC<SportCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  card: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    marginBottom: spacing.md,
-  },
-  cardPressed: {
-    opacity: 0.9,
-    borderColor: colors.accent,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  badgeContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: radii.md,
-    backgroundColor: colors.surfaceAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xs,
-    marginRight: spacing.md,
-  },
-  badgeImage: {
-    width: 46,
-    height: 46,
-  },
-  headerInfo: {
-    flex: 1,
-    marginRight: spacing.xs,
-  },
-  title: {
-    color: colors.textPrimary,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.xs,
-    gap: spacing.sm,
-  },
-  sportPill: {
-    backgroundColor: colors.accentSoft,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radii.pill,
-  },
-  sportPillText: {
-    color: colors.primary,
-    fontWeight: '600',
-  },
-  countryText: {
-    color: colors.textMuted,
-    flexShrink: 1,
-  },
-  league: {
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
-  },
-  chevronWrap: {
-    paddingLeft: spacing.xs,
-  },
-  description: {
-    color: colors.textSecondary,
-    marginTop: spacing.sm,
-  },
-  footerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.sm,
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderLight,
-  },
-  stadiumText: {
-    color: colors.textMuted,
-    marginLeft: spacing.xs,
-    flex: 1,
-  },
-});
-
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    card: {
+      flex: 1,
+      backgroundColor: colors.surface,
+      borderRadius: radii.lg,
+      padding: spacing.md,
+      borderWidth: 1,
+      borderColor: colors.borderLight,
+      marginBottom: spacing.md,
+    },
+    cardPressed: {
+      opacity: 0.9,
+      borderColor: colors.accent,
+    },
+    topRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    badgeContainer: {
+      width: 56,
+      height: 56,
+      borderRadius: radii.md,
+      backgroundColor: colors.surfaceAlt,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.xs,
+      marginRight: spacing.md,
+    },
+    badgeImage: {
+      width: 46,
+      height: 46,
+    },
+    headerInfo: {
+      flex: 1,
+      marginRight: spacing.xs,
+    },
+    title: {
+      color: colors.textPrimary,
+    },
+    metaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: spacing.xs,
+      gap: spacing.sm,
+    },
+    sportPill: {
+      backgroundColor: colors.accentSoft,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 2,
+      borderRadius: radii.pill,
+    },
+    sportPillText: {
+      color: colors.primary,
+      fontWeight: '600',
+    },
+    countryText: {
+      color: colors.textMuted,
+      flexShrink: 1,
+    },
+    league: {
+      color: colors.textSecondary,
+      marginTop: spacing.xs,
+    },
+    chevronWrap: {
+      paddingLeft: spacing.xs,
+    },
+    description: {
+      color: colors.textSecondary,
+      marginTop: spacing.sm,
+    },
+    footerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: spacing.sm,
+      paddingTop: spacing.sm,
+      borderTopWidth: 1,
+      borderTopColor: colors.borderLight,
+    },
+    stadiumText: {
+      color: colors.textMuted,
+      marginLeft: spacing.xs,
+      flex: 1,
+    },
+  });

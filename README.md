@@ -96,3 +96,10 @@ npm test          # Jest unit tests
 - `favouritesSlice.test.ts` — Redux Toolkit favourites reducer, selectors, and hydration states.
 - `useDebounce.test.ts` — Debounced smart-search timing & timer cancellation with Jest fake timers.
 - `filterHelpers.test.ts` — Sri Lanka team matching, sport chip + query filtering, truncation, and display-name helpers.
+- `components.test.tsx` — React Native Testing Library component tests (`SportCard`, `SearchBar`, `FilterChips`, `StateView`, and persisted `ThemeProvider`).
+
+---
+
+## Bonus Features Implemented
+1. **Persisted Dark Mode Toggle:** Toggle between Light and Dark themes from the top-right menu on the Discover screen. The selected theme updates every screen, card, header, bottom tab, and `StatusBar` immediately and is persisted across app restarts via `AsyncStorage` (`src/theme/ThemeContext.tsx`).
+2. **Component Tests (React Native Testing Library):** Full UI interaction and theme persistence tests in `__tests__/components.test.tsx`, in addition to the 4 core unit test suites.

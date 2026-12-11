@@ -6,6 +6,7 @@ import {
   Pressable,
   RefreshControl,
   StyleSheet,
+  Switch,
   Text,
   useWindowDimensions,
   View,
@@ -22,12 +23,13 @@ import {
   formatDisplayName,
 } from '../../../shared/utils/filterHelpers';
 import {
-  colors,
   layout,
   radii,
   spacing,
+  ThemeColors,
   touchTarget,
   typography,
+  useTheme,
 } from '../../../theme';
 import { logoutUser } from '../../auth/store/authSlice';
 import {
@@ -51,6 +53,9 @@ import {
 type Props = NativeStackScreenProps<HomeStackParamList, 'Home'>;
 
 export const HomeScreen: React.FC<Props> = ({ navigation }) => {
+  const { colors, isDark, toggleTheme } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const dispatch = useAppDispatch();
   const user = useAppSelector(state => state.auth.user);
   const favourites = useAppSelector(selectFavourites);
@@ -236,6 +241,37 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             </View>
             <View style={styles.menuDivider} />
             <Pressable
+              onPress={toggleTheme}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: isDark }}
+              accessibilityLabel="Toggle dark mode"
+              style={({ pressed }) => [
+                styles.menuItem,
+                styles.themeRow,
+                pressed && styles.menuItemNeutralPressed,
+              ]}>
+              <View style={styles.themeRowLeft}>
+                <Feather
+                  name={isDark ? 'sun' : 'moon'}
+                  size={18}
+                  color={colors.accent}
+                />
+                <Text style={[typography.label, styles.menuItemLabel]}>
+                  Dark Mode
+                </Text>
+              </View>
+              <Switch
+                value={isDark}
+                onValueChange={toggleTheme}
+                trackColor={{
+                  false: colors.border,
+                  true: colors.accent,
+                }}
+                thumbColor={colors.textInverse}
+              />
+            </Pressable>
+            <View style={styles.menuDivider} />
+            <Pressable
               onPress={handleLogout}
               accessibilityRole="button"
               accessibilityLabel="Logout"
@@ -328,106 +364,121 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
-  },
-  headerLeft: {
-    flex: 1,
-    marginRight: spacing.md,
-  },
-  greeting: {
-    color: colors.accent,
-    textTransform: 'uppercase',
-    letterSpacing: 0.7,
-    fontWeight: '600',
-  },
-  userName: {
-    color: colors.textPrimary,
-    marginTop: 2,
-  },
-  controls: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs,
-    backgroundColor: colors.background,
-    gap: spacing.sm,
-  },
-  statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  statusText: {
-    color: colors.textMuted,
-  },
-  listContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.xl,
-  },
-  emptyListContent: {
-    flexGrow: 1,
-  },
-  gridRow: {
-    gap: spacing.md,
-  },
-  gridCell: {
-    flex: 1,
-  },
-  menuBackdrop: {
-    flex: 1,
-    backgroundColor: colors.overlay,
-    alignItems: 'flex-end',
-    paddingTop: 68,
-    paddingRight: spacing.lg,
-  },
-  menuCard: {
-    width: 210,
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    overflow: 'hidden',
-    elevation: 6,
-  },
-  menuUserSection: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-  },
-  menuUserName: {
-    color: colors.textPrimary,
-  },
-  menuUserHandle: {
-    color: colors.textMuted,
-    marginTop: 2,
-  },
-  menuDivider: {
-    height: 1,
-    backgroundColor: colors.borderLight,
-  },
-  menuItem: {
-    minHeight: touchTarget,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-  },
-  menuItemPressed: {
-    backgroundColor: colors.dangerSoft,
-  },
-  logoutLabel: {
-    color: colors.danger,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.md,
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.borderLight,
+    },
+    headerLeft: {
+      flex: 1,
+      marginRight: spacing.md,
+    },
+    greeting: {
+      color: colors.accent,
+      textTransform: 'uppercase',
+      letterSpacing: 0.7,
+      fontWeight: '600',
+    },
+    userName: {
+      color: colors.textPrimary,
+      marginTop: 2,
+    },
+    controls: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.xs,
+      backgroundColor: colors.background,
+      gap: spacing.sm,
+    },
+    statusRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    statusText: {
+      color: colors.textMuted,
+    },
+    listContent: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.xs,
+      paddingBottom: spacing.xl,
+    },
+    emptyListContent: {
+      flexGrow: 1,
+    },
+    gridRow: {
+      gap: spacing.md,
+    },
+    gridCell: {
+      flex: 1,
+    },
+    menuBackdrop: {
+      flex: 1,
+      backgroundColor: colors.overlay,
+      alignItems: 'flex-end',
+      paddingTop: 68,
+      paddingRight: spacing.lg,
+    },
+    menuCard: {
+      width: 230,
+      backgroundColor: colors.surface,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      borderColor: colors.borderLight,
+      overflow: 'hidden',
+      elevation: 6,
+    },
+    menuUserSection: {
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.md,
+    },
+    menuUserName: {
+      color: colors.textPrimary,
+    },
+    menuUserHandle: {
+      color: colors.textMuted,
+      marginTop: 2,
+    },
+    menuDivider: {
+      height: 1,
+      backgroundColor: colors.borderLight,
+    },
+    menuItem: {
+      minHeight: touchTarget,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: spacing.md,
+      gap: spacing.sm,
+    },
+    themeRow: {
+      justifyContent: 'space-between',
+    },
+    themeRowLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    menuItemLabel: {
+      color: colors.textPrimary,
+    },
+    menuItemNeutralPressed: {
+      backgroundColor: colors.surfaceAlt,
+    },
+    menuItemPressed: {
+      backgroundColor: colors.dangerSoft,
+    },
+    logoutLabel: {
+      color: colors.danger,
+    },
+  });

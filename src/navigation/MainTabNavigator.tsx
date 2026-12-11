@@ -4,7 +4,7 @@ import Feather from 'react-native-vector-icons/Feather';
 import { useAppSelector } from '../app/hooks';
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
 import { selectFavouritesCount } from '../features/favourites/store/favouritesSlice';
-import { colors, spacing } from '../theme';
+import { spacing, useTheme } from '../theme';
 import { HomeStackNavigator } from './HomeStackNavigator';
 import { MainTabParamList } from './types';
 
@@ -23,6 +23,7 @@ const renderFavouritesIcon = ({
 }) => <Feather name="heart" size={size} color={color} />;
 
 export const MainTabNavigator: React.FC = () => {
+  const { colors } = useTheme();
   const favouritesCount = useAppSelector(selectFavouritesCount);
 
   return (
@@ -69,4 +70,3 @@ export const MainTabNavigator: React.FC = () => {
     </Tab.Navigator>
   );
 };
-

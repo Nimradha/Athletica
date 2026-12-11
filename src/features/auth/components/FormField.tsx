@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -9,7 +9,14 @@ import {
 } from 'react-native';
 import { Control, Controller, FieldValues, Path } from 'react-hook-form';
 import Feather from 'react-native-vector-icons/Feather';
-import { colors, radii, spacing, touchTarget, typography } from '../../../theme';
+import {
+  radii,
+  spacing,
+  ThemeColors,
+  touchTarget,
+  typography,
+  useTheme,
+} from '../../../theme';
 
 interface FormFieldProps<T extends FieldValues>
   extends Omit<TextInputProps, 'value' | 'onChangeText' | 'onBlur'> {
@@ -30,6 +37,8 @@ export function FormField<T extends FieldValues>({
   isPassword = false,
   ...inputProps
 }: FormFieldProps<T>) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [hidePassword, setHidePassword] = useState(isPassword);
 
   return (
@@ -91,51 +100,51 @@ export function FormField<T extends FieldValues>({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    marginBottom: spacing.md,
-  },
-  label: {
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  inputWrapper: {
-    minHeight: touchTarget,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.xs,
-  },
-  inputError: {
-    borderColor: colors.danger,
-  },
-  leftIcon: {
-    marginRight: spacing.sm,
-  },
-  input: {
-    flex: 1,
-    color: colors.textPrimary,
-    paddingVertical: spacing.sm,
-  },
-  eyeButton: {
-    minWidth: touchTarget,
-    minHeight: touchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  errorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.xs,
-  },
-  errorText: {
-    color: colors.danger,
-    marginLeft: spacing.xs,
-    flex: 1,
-  },
-});
-
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      marginBottom: spacing.md,
+    },
+    label: {
+      color: colors.textPrimary,
+      marginBottom: spacing.xs,
+    },
+    inputWrapper: {
+      minHeight: touchTarget,
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surfaceAlt,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      borderRadius: radii.md,
+      paddingLeft: spacing.md,
+      paddingRight: spacing.xs,
+    },
+    inputError: {
+      borderColor: colors.danger,
+    },
+    leftIcon: {
+      marginRight: spacing.sm,
+    },
+    input: {
+      flex: 1,
+      color: colors.textPrimary,
+      paddingVertical: spacing.sm,
+    },
+    eyeButton: {
+      minWidth: touchTarget,
+      minHeight: touchTarget,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    errorRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: spacing.xs,
+    },
+    errorText: {
+      color: colors.danger,
+      marginLeft: spacing.xs,
+      flex: 1,
+    },
+  });
