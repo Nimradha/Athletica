@@ -16,7 +16,7 @@ import { HomeStackParamList } from '../../../navigation/types';
 import { AppButton } from '../../../shared/components/AppButton';
 import { IconButton } from '../../../shared/components/IconButton';
 import { StateView } from '../../../shared/components/StateView';
-import { colors, radii, spacing, typography } from '../../../theme';
+import { colors, layout, radii, spacing, typography } from '../../../theme';
 import {
   selectIsFavourite,
   toggleFavouriteAndPersist,
@@ -279,6 +279,9 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.lg,
     paddingBottom: spacing.xxl,
+    width: '100%',
+    maxWidth: layout.contentMaxWidth,
+    alignSelf: 'center',
   },
   heroCard: {
     backgroundColor: colors.surface,

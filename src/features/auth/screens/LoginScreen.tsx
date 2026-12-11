@@ -17,7 +17,14 @@ import Feather from 'react-native-vector-icons/Feather';
 import { useAppDispatch } from '../../../app/hooks';
 import { AuthStackParamList } from '../../../navigation/types';
 import { AppButton } from '../../../shared/components/AppButton';
-import { colors, radii, spacing, touchTarget, typography } from '../../../theme';
+import {
+  colors,
+  layout,
+  radii,
+  spacing,
+  touchTarget,
+  typography,
+} from '../../../theme';
 import { useLoginMutation } from '../api/authApi';
 import { FormField } from '../components/FormField';
 import { LoginFormValues, loginSchema } from '../schemas/authSchemas';
@@ -127,7 +134,8 @@ export const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
-          <View style={styles.header}>
+          <View style={styles.contentWrap}>
+            <View style={styles.header}>
             <Image
               source={athleticaLogo}
               style={styles.logo}
@@ -207,6 +215,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
               </Text>
             </Pressable>
           </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -225,6 +234,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     padding: spacing.lg,
+  },
+  contentWrap: {
+    width: '100%',
+    maxWidth: layout.authMaxWidth,
+    alignSelf: 'center',
   },
   header: {
     alignItems: 'center',

@@ -15,7 +15,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Feather from 'react-native-vector-icons/Feather';
 import { AuthStackParamList } from '../../../navigation/types';
 import { AppButton } from '../../../shared/components/AppButton';
-import { colors, radii, spacing, touchTarget, typography } from '../../../theme';
+import {
+  colors,
+  layout,
+  radii,
+  spacing,
+  touchTarget,
+  typography,
+} from '../../../theme';
 import { useRegisterMutation } from '../api/authApi';
 import { FormField } from '../components/FormField';
 import { RegisterFormValues, registerSchema } from '../schemas/authSchemas';
@@ -82,7 +89,8 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
-          <View style={styles.header}>
+          <View style={styles.contentWrap}>
+            <View style={styles.header}>
             <Text style={[typography.h1, styles.title]}>Create Account</Text>
             <Text style={[typography.body, styles.subtitle]}>
               Join Athletica to explore global sports teams and save your
@@ -182,6 +190,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={[typography.label, styles.linkText]}>Sign In</Text>
             </Pressable>
           </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -191,7 +200,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors.authBackground,
   },
   flex: {
     flex: 1,
@@ -199,6 +208,11 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     padding: spacing.lg,
+  },
+  contentWrap: {
+    width: '100%',
+    maxWidth: layout.authMaxWidth,
+    alignSelf: 'center',
   },
   header: {
     marginBottom: spacing.lg,
@@ -214,8 +228,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radii.lg,
     padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
   },
   submitButton: {
     marginTop: spacing.sm,

@@ -21,7 +21,14 @@ import {
   filterTeams,
   formatDisplayName,
 } from '../../../shared/utils/filterHelpers';
-import { colors, radii, spacing, touchTarget, typography } from '../../../theme';
+import {
+  colors,
+  layout,
+  radii,
+  spacing,
+  touchTarget,
+  typography,
+} from '../../../theme';
 import { logoutUser } from '../../auth/store/authSlice';
 import {
   selectFavourites,
@@ -162,7 +169,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
     user?.username,
   );
 
-  const numColumns = width >= 700 ? 2 : 1;
+  const numColumns = width >= layout.tabletBreakpoint ? 2 : 1;
 
   const renderItem = ({ item }: { item: SportTeam }) => (
     <View style={numColumns > 1 ? styles.gridCell : undefined}>
@@ -381,7 +388,7 @@ const styles = StyleSheet.create({
   },
   menuBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.25)',
+    backgroundColor: colors.overlay,
     alignItems: 'flex-end',
     paddingTop: 68,
     paddingRight: spacing.lg,

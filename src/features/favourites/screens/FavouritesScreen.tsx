@@ -13,7 +13,7 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { MainTabParamList } from '../../../navigation/types';
 import { IconButton } from '../../../shared/components/IconButton';
 import { StateView } from '../../../shared/components/StateView';
-import { colors, spacing, typography } from '../../../theme';
+import { colors, layout, spacing, typography } from '../../../theme';
 import { SportCard } from '../../sports/components/SportCard';
 import { SportTeam } from '../../sports/types/sports.types';
 import {
@@ -29,7 +29,7 @@ export const FavouritesScreen: React.FC<Props> = ({ navigation }) => {
   const favourites = useAppSelector(selectFavourites);
   const { width } = useWindowDimensions();
 
-  const numColumns = width >= 700 ? 2 : 1;
+  const numColumns = width >= layout.tabletBreakpoint ? 2 : 1;
 
   const handleOpenDetails = (itemId: string) => {
     navigation.navigate('HomeTab', {

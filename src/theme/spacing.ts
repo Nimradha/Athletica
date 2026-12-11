@@ -17,3 +17,10 @@ export const radii = {
 /** Minimum accessible touch target size (48 dp / >= 44 pt) */
 export const touchTarget = 48;
 
+/** Responsive layout breakpoints and max widths across phone & tablet screens */
+export const layout = {
+  tabletBreakpoint: 700,
+  authMaxWidth: 480,
+  contentMaxWidth: 720,
+} as const;
+

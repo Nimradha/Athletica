@@ -17,6 +17,7 @@ export const colors = {
   border: '#CBD5E1',
   borderLight: '#E2E8F0',
   shadow: '#0F172A',
+  overlay: 'rgba(15, 23, 42, 0.25)',
 } as const;
 
 export type ColorToken = keyof typeof colors;

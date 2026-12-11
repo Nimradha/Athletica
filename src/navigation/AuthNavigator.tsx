@@ -12,7 +12,7 @@ export const AuthNavigator: React.FC = () => {
     <Stack.Navigator
       initialRouteName="Login"
       screenOptions={{
-        headerStyle: { backgroundColor: colors.background },
+        headerStyle: { backgroundColor: colors.authBackground },
         headerTintColor: colors.textPrimary,
         headerShadowVisible: false,
       }}>
