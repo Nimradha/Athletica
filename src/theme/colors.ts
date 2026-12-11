@@ -1,5 +1,6 @@
 export const colors = {
   background: '#F5F7FA',
+  authBackground: '#E0F2FE',
   surface: '#FFFFFF',
   surfaceAlt: '#EEF2F6',
   primary: '#0F172A',

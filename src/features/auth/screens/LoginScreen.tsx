@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -20,9 +21,12 @@ import { colors, radii, spacing, touchTarget, typography } from '../../../theme'
 import { useLoginMutation } from '../api/authApi';
 import { FormField } from '../components/FormField';
 import { LoginFormValues, loginSchema } from '../schemas/authSchemas';
+import { findRegisteredAccount } from '../services/tokenStorage';
 import { persistAuthSession } from '../store/authSlice';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
+
+const athleticaLogo = require('../../../assets/images/athletica-logo.png');
 
 function extractErrorMessage(err: unknown): string {
   if (
@@ -42,7 +46,9 @@ export const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
   const [apiError, setApiError] = useState<string | null>(null);
 
   const prefillUsername = route.params?.prefillUsername;
-  const justRegistered = route.params?.registered;
+  const [showRegisteredBanner, setShowRegisteredBanner] = useState(
+    Boolean(route.params?.registered),
+  );
 
   const {
     control,
@@ -61,13 +67,18 @@ export const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
     if (prefillUsername) {
       setValue('username', prefillUsername);
     }
-  }, [prefillUsername, setValue]);
+    if (route.params?.registered) {
+      setShowRegisteredBanner(true);
+    }
+  }, [prefillUsername, route.params?.registered, setValue]);
 
   const onSubmit = async (values: LoginFormValues) => {
     setApiError(null);
+    setShowRegisteredBanner(false);
+    const trimmedUsername = values.username.trim();
     try {
       const response = await login({
-        username: values.username.trim(),
+        username: trimmedUsername,
         password: values.password,
       }).unwrap();
 
@@ -91,14 +102,21 @@ export const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
         }),
       ).unwrap();
     } catch (err) {
+      const registeredUser = await findRegisteredAccount(
+        trimmedUsername,
+        values.password,
+      );
+      if (registeredUser) {
+        await dispatch(
+          persistAuthSession({
+            token: `athletica-registered-${registeredUser.id}-${Date.now()}`,
+            user: registeredUser,
+          }),
+        ).unwrap();
+        return;
+      }
       setApiError(extractErrorMessage(err));
     }
-  };
-
-  const fillDemoAccount = () => {
-    setApiError(null);
-    setValue('username', 'emilys', { shouldValidate: true });
-    setValue('password', 'emilyspass', { shouldValidate: true });
   };
 
   return (
@@ -110,9 +128,12 @@ export const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
           <View style={styles.header}>
-            <View style={styles.logoBadge}>
-              <Feather name="award" size={28} color={colors.textInverse} />
-            </View>
+            <Image
+              source={athleticaLogo}
+              style={styles.logo}
+              resizeMode="contain"
+              accessibilityLabel="Athletica logo"
+            />
             <Text style={[typography.h1, styles.brand]}>Athletica</Text>
             <Text style={[typography.body, styles.subtitle]}>
               Discover sports teams, smart search leagues, and track your
@@ -120,11 +141,11 @@ export const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
             </Text>
           </View>
 
-          {justRegistered ? (
+          {showRegisteredBanner ? (
             <View style={styles.successBanner}>
               <Feather name="check-circle" size={18} color={colors.success} />
               <Text style={[typography.bodySmall, styles.successText]}>
-                Account created! Sign in with a DummyJSON account to continue.
+                Account created successfully. Sign in with your account.
               </Text>
             </View>
           ) : null}
@@ -167,21 +188,10 @@ export const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
 
             <AppButton
               label="Sign In"
-              iconName="log-in"
               loading={isLoading}
               onPress={handleSubmit(onSubmit)}
               style={styles.submitButton}
             />
-
-            <Pressable
-              onPress={fillDemoAccount}
-              accessibilityRole="button"
-              style={styles.demoChip}>
-              <Feather name="zap" size={15} color={colors.accent} />
-              <Text style={[typography.caption, styles.demoText]}>
-                Use DummyJSON demo account (emilys / emilyspass)
-              </Text>
-            </Pressable>
           </View>
 
           <View style={styles.footer}>
@@ -206,7 +216,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors.authBackground,
   },
   flex: {
     flex: 1,
@@ -220,14 +230,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.xl,
   },
-  logoBadge: {
-    width: 60,
-    height: 60,
-    borderRadius: radii.lg,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.md,
+  logo: {
+    width: 96,
+    height: 96,
+    marginBottom: spacing.sm,
   },
   brand: {
     color: colors.textPrimary,
@@ -242,8 +248,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radii.lg,
     padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
   },
   cardTitle: {
     color: colors.textPrimary,
@@ -251,20 +255,6 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     marginTop: spacing.sm,
-  },
-  demoChip: {
-    minHeight: touchTarget,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: spacing.md,
-    paddingHorizontal: spacing.md,
-    backgroundColor: colors.accentSoft,
-    borderRadius: radii.md,
-  },
-  demoText: {
-    color: colors.primary,
-    marginLeft: spacing.xs,
   },
   successBanner: {
     flexDirection: 'row',

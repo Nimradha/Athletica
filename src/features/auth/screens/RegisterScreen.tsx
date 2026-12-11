@@ -19,6 +19,7 @@ import { colors, radii, spacing, touchTarget, typography } from '../../../theme'
 import { useRegisterMutation } from '../api/authApi';
 import { FormField } from '../components/FormField';
 import { RegisterFormValues, registerSchema } from '../schemas/authSchemas';
+import { saveRegisteredAccount } from '../services/tokenStorage';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
@@ -45,13 +46,24 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   const onSubmit = async (values: RegisterFormValues) => {
     setApiError(null);
     try {
-      await registerUser({
+      const created = await registerUser({
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
         email: values.email.trim(),
         username: values.username.trim(),
         password: values.password,
       }).unwrap();
+
+      await saveRegisteredAccount(
+        {
+          id: created.id ?? Date.now(),
+          firstName: values.firstName.trim(),
+          lastName: values.lastName.trim(),
+          email: values.email.trim(),
+          username: values.username.trim(),
+        },
+        values.password,
+      );
 
       navigation.navigate('Login', {
         prefillUsername: values.username.trim(),
