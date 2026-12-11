@@ -86,7 +86,13 @@ npm run android   # or: npm run ios (macOS)
 
 ## Quality Checks & Testing
 ```bash
-npx tsc --noEmit  # TypeScript type-check
+npx tsc --noEmit  # TypeScript type-check (0 errors)
 npm run lint      # ESLint (0 errors)
 npm test          # Jest unit tests
 ```
+
+### Included Jest Test Suites (`__tests__/`)
+- `authSchemas.test.ts` — Zod validation rules for login & registration forms.
+- `favouritesSlice.test.ts` — Redux Toolkit favourites reducer, selectors, and hydration states.
+- `useDebounce.test.ts` — Debounced smart-search timing & timer cancellation with Jest fake timers.
+- `filterHelpers.test.ts` — Sri Lanka team matching, sport chip + query filtering, truncation, and display-name helpers.
