@@ -11,6 +11,7 @@ A cross-platform **React Native CLI (TypeScript)** sports discovery application 
 ## Core Features
 1. **Authentication & Secure Token Storage**
    - Registration (`POST https://dummyjson.com/users/add` → redirects to Login) and Sign In (`POST https://dummyjson.com/auth/login`) with **React Hook Form + Zod** validation.
+   - Because DummyJSON simulates `POST /users/add` without persisting new users server-side, newly registered accounts are saved securely in **Keychain/Keystore**; Sign In authenticates against DummyJSON first and falls back to Keychain for newly registered users.
    - Auth tokens and sessions are stored exclusively in native secure storage (**iOS Keychain / Android Keystore** via `react-native-keychain`)—never in `AsyncStorage` or `MMKV`.
    - Displays the signed-in user's name in the Home header and clears the Keychain session on logout.
 2. **Typed Navigation (React Navigation)**
